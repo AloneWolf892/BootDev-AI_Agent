@@ -1,19 +1,22 @@
 import os
 from functions.helpers import get_validate_target
-from config import ArchType, Archive
+from config import ResolvedPath, Expect, Status
 
 
 def get_files_info(working_directory: str, directory: str = ".") -> str:
-    archive: Archive = get_validate_target(
-        working_directory, directory, ArchType.DIR)
+    archive: ResolvedPath = get_validate_target(
+        working_directory, directory, Expect.DIR)
 
-    if not archive.valid:
-        return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+    match archive.status:
+        case Status.OUTSIDE:
+            return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+        case Status.NOT_DIR:
+            return f'Error: "{directory}" is not a directory'
 
-    if archive.id != ArchType.DIR:
-        return f'Error: "{directory}" is not a directory'
-
-    ls: list[str] = os.listdir(archive.target)
+    try:
+        ls: list[str] = os.listdir(archive.target)
+    except Exception as e:
+        return f"Error: {e}"
     len_ls = len(ls)
     pre_output: list[str] = [""] * (len_ls + 1)
     if directory == ".":
@@ -23,9 +26,12 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
     for index in range(len_ls):
         filepath: str = os.path.join(archive.target, ls[index])
         isdir: bool = os.path.isdir(filepath)
-        size: int = os.path.getsize(filepath)
-
-        pre_output[index + 1] = f"- {ls[index]}: file_size={size} bytes, is_dir={isdir}"
+        try:
+            size: int = os.path.getsize(filepath)
+        except Exception as e:
+            return f'Error: {e}'
+        pre_output[index + 1] = f"- {ls[index]
+                                     }: file_size={size} bytes, is_dir={isdir}"
 
     pre_output.append("\n")
     output: str = "\n".join(pre_output)

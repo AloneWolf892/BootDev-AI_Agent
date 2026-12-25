@@ -1,17 +1,18 @@
 import os
-from config import Archive, ArchType
+from config import ResolvedPath, Expect, Status
 from functions.helpers import get_validate_target
 
 
 def write_file(working_directory: str, file_path: str, content: str) -> str:
-    archive: Archive = get_validate_target(
-        working_directory, file_path, ArchType.NEW)
+    archive: ResolvedPath = get_validate_target(
+        working_directory, file_path, Expect.NEW_FILE)
 
-    if not archive.valid:
-        return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
+    match archive.status:
+        case Status.OUTSIDE:
+            return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
 
-    if archive.id == ArchType.FAIL:
-        return f'Error: Cannot write to "{file_path}" as it is a directory'
+        case Status.IS_DIR:
+            return f'Error: Cannot write to "{file_path}" as it is a directory'
 
     try:
         os.makedirs(os.path.dirname(archive.target), exist_ok=True)

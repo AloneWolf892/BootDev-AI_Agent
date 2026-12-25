@@ -1,19 +1,25 @@
-from enum import Enum, IntEnum
+from enum import Enum, auto
 from dataclasses import dataclass
+from typing import Final
 
 # Constants
-class Const(IntEnum):
-    MAX_READ = 10_000
+class Const:
+    MAX_READ: Final = 10_000
 
 # Types
-class ArchType(Enum):
-    FILE = 1
-    DIR = 2
-    NEW = 3
-    FAIL = 4
+class Expect(Enum):
+    FILE = auto()
+    DIR = auto()
+    NEW_FILE = auto()
 
-@dataclass
-class Archive:
+class Status(Enum):
+    OK = auto()
+    OUTSIDE = auto()
+    NOT_FILE = auto()
+    NOT_DIR = auto()
+    IS_DIR = auto()
+
+@dataclass(frozen=True)
+class ResolvedPath:
     target: str
-    valid: bool
-    id: ArchType
+    status: Status

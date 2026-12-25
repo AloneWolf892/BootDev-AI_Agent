@@ -1,37 +1,23 @@
 import os
-from config import ArchType, Archive
+from config import ResolvedPath, Expect, Status
 
 
-def get_validate_target(path1: str, path2: str, data_type: ArchType) -> Archive:
-    path1_abs: str = os.path.abspath(path1)
-    target: str = os.path.normpath(os.path.join(path1_abs, path2))
-    valid_target: bool = os.path.commonpath([path1_abs, target]) == path1_abs
+def get_validate_target(working_dir: str, relative_path: str, data_type: Expect) -> ResolvedPath:
+    base_path: str = os.path.abspath(working_dir)
+    target: str = os.path.normpath(os.path.join(base_path, relative_path))
 
     # Early return so nothing can be modified if outside of scope
-    if not valid_target:
-        return Archive(target=target,
-                       valid=valid_target,
-                       id=ArchType.FAIL)
-
-    valid_type: ArchType
+    if not os.path.commonpath([base_path, target]) == base_path:
+        return ResolvedPath(target=target, status=Status.OUTSIDE)
 
     match data_type:
-        case ArchType.FILE:
-            valid_type = ArchType.FILE if os.path.isfile(target) else ArchType.FAIL
+        case Expect.FILE:
+            status = Status.OK if os.path.isfile(target) else Status.NOT_FILE
 
-        case ArchType.DIR:
-            valid_type = ArchType.DIR if os.path.isdir(target) else ArchType.FAIL
+        case Expect.DIR:
+            status = Status.OK if os.path.isdir(target) else Status.NOT_DIR
 
-        case ArchType.NEW:
-            if os.path.isdir(target):
-                return Archive(target=target,
-                               valid=valid_target,
-                               id=ArchType.FAIL)
-            valid_type = ArchType.FILE
+        case Expect.NEW_FILE:
+            status = Status.IS_DIR if os.path.isdir(target) else Status.OK
 
-        case _:
-            valid_type = ArchType.FAIL
-
-    return Archive(target=target,
-                   valid=valid_target,
-                   id=valid_type)
+    return ResolvedPath(target=target, status=status)
