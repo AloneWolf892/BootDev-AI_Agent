@@ -2,15 +2,15 @@ from enum import Enum, IntEnum
 from dataclasses import dataclass
 
 # Constants
-class const(IntEnum):
+class Const(IntEnum):
     MAX_READ = 10_000
 
 # Types
 class ArchType(Enum):
     FILE = 1
     DIR = 2
-    FAIL = 3
-
+    NEW = 3
+    FAIL = 4
 
 @dataclass
 class Archive:
