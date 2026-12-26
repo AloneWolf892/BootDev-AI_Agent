@@ -30,8 +30,7 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
             size: int = os.path.getsize(filepath)
         except Exception as e:
             return f'Error: {e}'
-        pre_output[index + 1] = f"- {ls[index]
-                                     }: file_size={size} bytes, is_dir={isdir}"
+        pre_output[index + 1] = f"- {ls[index]}: file_size={size} bytes, is_dir={isdir}"
 
     pre_output.append("\n")
     output: str = "\n".join(pre_output)

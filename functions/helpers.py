@@ -1,5 +1,5 @@
 import os
-from config import ResolvedPath, Expect, Status
+from config import ResolvedPath, Expect, Status, Const
 
 
 def get_validate_target(working_dir: str, relative_path: str, data_type: Expect) -> ResolvedPath:
@@ -18,6 +18,14 @@ def get_validate_target(working_dir: str, relative_path: str, data_type: Expect)
             status = Status.OK if os.path.isdir(target) else Status.NOT_DIR
 
         case Expect.NEW_FILE:
-            status = Status.IS_DIR if os.path.isdir(target) else Status.OK
+            status = Status.OK if not os.path.isdir(target) else Status.IS_DIR
+
+        case Expect.PYTHON:
+            if not os.path.isfile(target):
+                status = Status.NOT_FILE
+            elif not target.endswith(Const.EXT_DICT[data_type]):
+                status = Status.NOT_PYTHON
+            else:
+                status = Status.OK
 
     return ResolvedPath(target=target, status=status)
