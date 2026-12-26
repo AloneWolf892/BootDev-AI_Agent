@@ -1,5 +1,6 @@
 import subprocess
 import os
+import sys
 from config import ResolvedPath, Expect, Status
 from functions.helpers import get_validate_target
 
@@ -16,7 +17,7 @@ def run_python_file(working_directory: str, file_path: str, args: list[str] | No
         case Status.NOT_PYTHON:
             return f'Error: "{file_path}" is not a Python file'
 
-    command = ["python", archive.target]
+    command = [sys.executable, archive.target]
 
     if args:
         command.extend(args)
@@ -26,7 +27,7 @@ def run_python_file(working_directory: str, file_path: str, args: list[str] | No
             command,
             text=True,
             timeout=30,
-            cwd=os.path.dirname(archive.target),
+            cwd=os.path.abspath(working_directory),
             capture_output=True
         )
     except Exception as e:
@@ -40,6 +41,6 @@ def run_python_file(working_directory: str, file_path: str, args: list[str] | No
     if (not result.stdout) and (not result.stderr):
         output += "No output produced\n"
     else:
-        output += f"STDOUT:\n{result.stdout}STDERR:\n{result.stderr}"
+        output += f"STDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
 
     return output

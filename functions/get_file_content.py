@@ -9,7 +9,7 @@ def get_file_content(working_directory: str, file_path: str) -> str:
 
     match archive.status:
         case Status.OUTSIDE:
-            return f'Error: Cannot list "{file_path}" as it is outside the permitted working directory'
+            return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
         case Status.NOT_FILE:
             return f'Error: File not found or is not a regular file: "{file_path}"'
 
