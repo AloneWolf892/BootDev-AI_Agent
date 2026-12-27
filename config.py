@@ -25,6 +25,7 @@ class ResolvedPath:
 # Constants
 class Const:
     CWD: Final = "./calculator"
+    MAX_AGENT_ITERATIONS: Final = 20
     MAX_READ: Final = 10_000
     EXT_DICT: Final = {
         Expect.PYTHON: ".py"

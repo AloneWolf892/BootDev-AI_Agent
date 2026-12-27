@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
 from call_function import available_functions, call_function
-import json
+from config import Const
 
 # Constants
 SERVER_URL = "https://openrouter.ai/api/v1"
@@ -32,22 +32,44 @@ def main():
         {"role": "user", "content": args.user_prompt},
     ]
 
-    response = client.chat.completions.create(
-        model=MODEL,
-        messages=messages,
-        temperature=0,
-        tools=available_functions
-    )
+    final_prompt = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": f"It took more than {Const.MAX_AGENT_ITERATIONS} to complete the task, do not call any more tools, just explain what went wrong"},
+    ]
 
-    message = response.choices[0].message
 
-    for tool_call in message.tool_calls:
-        result = call_function(tool_call, args.verbose)
-        if args.verbose:
-            print(f"-> {result['content']}")
+    for i in range(Const.MAX_AGENT_ITERATIONS):
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=messages,
+            temperature=0,
+            tools=available_functions
+        )
 
-    if response.usage is None:
-        raise RuntimeError("FAILED API REQUEST")
+        message = response.choices[0].message
+        messages.append(message)
+
+        if not message.tool_calls:
+            break
+
+        for tool_call in message.tool_calls:
+            result = call_function(tool_call, args.verbose)
+            messages.append(result)
+            if args.verbose:
+                print(f"-> {result['content']}")
+
+        if response.usage is None:
+            raise RuntimeError("FAILED API REQUEST")
+
+        if i == Const.MAX_AGENT_ITERATIONS - 1:
+            messages.append(final_prompt)
+            response = client.chat.completions.create(
+                model=MODEL,
+                messages=messages,
+                temperature=0,
+            )
+            message = response.choices[0].message
+            break
 
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
