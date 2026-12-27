@@ -24,6 +24,7 @@ class ResolvedPath:
  
 # Constants
 class Const:
+    CWD: Final = "./calculator"
     MAX_READ: Final = 10_000
     EXT_DICT: Final = {
         Expect.PYTHON: ".py"

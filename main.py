@@ -2,6 +2,9 @@ import os
 import argparse
 from dotenv import load_dotenv
 from openai import OpenAI
+from prompts import system_prompt
+from call_function import available_functions, call_function
+import json
 
 # Constants
 SERVER_URL = "https://openrouter.ai/api/v1"
@@ -24,15 +27,24 @@ def main():
         api_key=api_key
     )
 
-    messages = [{
-        "role": "user",
-        "content": args.user_prompt
-    }]
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": args.user_prompt},
+    ]
 
     response = client.chat.completions.create(
         model=MODEL,
-        messages=messages
+        messages=messages,
+        temperature=0,
+        tools=available_functions
     )
+
+    message = response.choices[0].message
+
+    for tool_call in message.tool_calls:
+        result = call_function(tool_call, args.verbose)
+        if args.verbose:
+            print(f"-> {result['content']}")
 
     if response.usage is None:
         raise RuntimeError("FAILED API REQUEST")
@@ -42,7 +54,7 @@ def main():
         print(f"Prompt tokens: {response.usage.prompt_tokens}")
         print(f"Response tokens: {response.usage.completion_tokens}")
 
-    print(f"Response:\n{response.choices[0].message.content}")
+    print(f"Response:\n{message.content}")
 
 
 if __name__ == "__main__":

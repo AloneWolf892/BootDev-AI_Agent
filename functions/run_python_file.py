@@ -4,6 +4,30 @@ import sys
 from config import ResolvedPath, Expect, Status
 from functions.helpers import get_validate_target
 
+schema_run_python_file = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "Runs a given python file with given arguments, relative to the working directory",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Path to the python file intended to be executed, relative to the working directory",
+                },
+                "args": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "description": "Arguments to pass onto the given file"
+                    }
+                }
+            },
+            "required": ["file_path"]
+        },
+    },
+}
 
 def run_python_file(working_directory: str, file_path: str, args: list[str] | None = None) -> str:
     archive: ResolvedPath = get_validate_target(
@@ -33,14 +57,17 @@ def run_python_file(working_directory: str, file_path: str, args: list[str] | No
     except Exception as e:
         return f"Error: executing Python file: {e}"
 
-    output: str = ""
+    parts: list[str] = []
 
     if result.returncode != 0:
-        output += f"Process exited with code {result.returncode}\n"
+        parts.append(f"Process exited with code {result.returncode}")
 
     if (not result.stdout) and (not result.stderr):
-        output += "No output produced\n"
-    else:
-        output += f"STDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
+        parts.append("No output produced")
+    if result.stdout:
+        parts.append(f"STDOUT:\n{result.stdout}")
+    if result.stderr:
+        parts.append(f"STDERR:\n{result.stderr}")
 
+    output: str = "\n".join(parts)
     return output

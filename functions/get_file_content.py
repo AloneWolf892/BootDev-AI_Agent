@@ -1,6 +1,22 @@
 from config import Const, ResolvedPath, Expect, Status
 from functions.helpers import get_validate_target
 
+schema_get_file_content = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": "Reads the contents of a file truncated to a max of {Const.MAX_READ}",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "File path to read from, relative to the working directory",
+                },
+            },
+        },
+    },
+}
 
 def get_file_content(working_directory: str, file_path: str) -> str:
 

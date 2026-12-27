@@ -1,6 +1,5 @@
 from functions.run_python_file import run_python_file
-
-current_dir: str = "calculator"
+from config import Const
 
 list_of_files: list[tuple[str, list[str] | None]] = [
     ("main.py", None),
@@ -14,5 +13,5 @@ list_of_files: list[tuple[str, list[str] | None]] = [
 for entry in list_of_files:
     print(f"Trying to run {entry[0]} test with {entry[1]} arguments")
     print("====================================")
-    print(run_python_file(current_dir, entry[0], entry[1]))
+    print(run_python_file(Const.CWD, entry[0], entry[1]))
     print()

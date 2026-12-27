@@ -1,6 +1,5 @@
 from functions.write_file import write_file
-
-current_dir: str = "calculator"
+from config import Const
 
 list_of_files: dict[str, str] = {
     "lorem.txt": "wait, this isn't lorem ipsum",
@@ -9,4 +8,4 @@ list_of_files: dict[str, str] = {
 }
 
 for k, v in list_of_files.items():
-    print(f"{write_file(current_dir, k, v)}")
+    print(f"{write_file(Const.CWD, k, v)}")
